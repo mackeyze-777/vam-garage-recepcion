@@ -283,6 +283,14 @@
       <label class="gck"><input type="checkbox" id="g-cristales"> Cristales</label>
       <select id="g-cristales-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <div class="gitem">
+      <label class="gck"><input type="checkbox" id="g-plast-ext"> Plásticos exteriores</label>
+      <select id="g-plast-ext-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
+    </div>
+    <div class="gitem">
+      <label class="gck"><input type="checkbox" id="g-plast-int"> Plásticos interiores</label>
+      <select id="g-plast-int-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
+    </div>
 
     <button class="btn primary" onclick="generarCert()">📄 Generar certificado</button>
     <button class="btn wa" onclick="msgGarantia()">💬 Avisar por WhatsApp</button>
@@ -520,6 +528,8 @@
     if($('g-vestiduras').checked) a.push('Cerámico en vestiduras de '+yTxt($('g-vestiduras-y').value));
     if($('g-rines').checked)      a.push('Cerámico de '+yTxt($('g-rines-y').value)+' en rines');
     if($('g-cristales').checked)  a.push('Cerámico en cristales de '+yTxt($('g-cristales-y').value));
+    if($('g-plast-ext').checked)  a.push('Cerámico en plásticos exteriores de '+yTxt($('g-plast-ext-y').value));
+    if($('g-plast-int').checked)  a.push('Cerámico en plásticos interiores de '+yTxt($('g-plast-int-y').value));
     return a;
   }
   function generarCert(){
