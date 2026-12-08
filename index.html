@@ -507,17 +507,18 @@
     }
   }
   function generar(side){
-    DOC_KIND='hoja'; $('modcert').style.display='none'; $('mb-share').style.display='';
+    DOC_KIND='hoja'; PENDING=null; $('modcert').style.display='none'; $('mb-share').style.display='';
     $('doc').innerHTML=buildDocHTML(side);
     $('scrim').classList.add('on');$('modal').classList.add('on');window.scrollTo(0,0);
   }
   // ===== UN SOLO TOQUE: manda hoja + fotos + mensaje juntos =====
   function enviarTodo(side){
+    if(pendiente('todo-'+side))return;
     if(typeof html2canvas==='undefined'){toast('Cargando… intenta de nuevo en 2 seg');return;}
     toast('Preparando envío…');
     var r=$('render');
     r.innerHTML='<div class="doc">'+buildDocHTML(side)+'</div>';
-    html2canvas(r.firstChild,{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){
+    html2canvas(r.firstChild,{scale:3,backgroundColor:'#ffffff',useCORS:true,windowWidth:560}).then(function(canvas){
       canvas.toBlob(function(blob){
         r.innerHTML='';
         var files=[new File([blob],(side==='rec'?'Hoja-Recepcion':'Hoja-Entrega')+'.png',{type:'image/png'})];
@@ -525,7 +526,7 @@
         if(side==='rec') data.text=MSG_RECEPCION;
         if(side==='ent') data.text=MSG_ENTREGA;
         if(navigator.canShare && navigator.canShare({files:files})){
-          navigator.share(data).catch(function(){});
+          compartir('todo-'+side,data);
         }else{
           toast('Tu celular no permite enviarlo junto; usa "Ver hoja" y compártela');
         }
@@ -539,27 +540,47 @@
   function cerrarDoc(){$('scrim').classList.remove('on');$('modal').classList.remove('on')}
 
   // ===== Compartir el documento como imagen (vía menú nativo → WhatsApp) =====
+  /* ---- Compartir: si el celular bloquea el menú por tardar en preparar la imagen, se guarda y se reintenta al siguiente toque ---- */
+  var PENDING=null, CERT_BLOB=null, CERT_BLOB_P=null;
+  function compartir(kind,data){
+    navigator.share(data).catch(function(e){
+      if(e && e.name==='NotAllowedError'){PENDING={kind:kind,data:data};toast('Imagen lista ✓ — toca el botón otra vez para enviar');}
+    });
+  }
+  function pendiente(kind){
+    if(PENDING && PENDING.kind===kind){var d=PENDING.data;PENDING=null;navigator.share(d).catch(function(){});return true;}
+    return false;
+  }
+  // Renderiza el documento del modal fuera de pantalla a 560px fijos y escala 3 (≈1680px de ancho)
+  function renderDocBlob(){
+    return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
+      var r=$('render'); r.innerHTML='<div class="doc" style="margin:0;border-radius:0">'+$('doc').innerHTML+'</div>';
+      var nodo=r.firstChild;
+      var imgs=[].slice.call(nodo.querySelectorAll('img')).map(function(im){return im.complete?null:new Promise(function(ok){im.onload=im.onerror=ok;});}).filter(Boolean);
+      return Promise.all(imgs).then(function(){return html2canvas(nodo,{scale:3,backgroundColor:'#ffffff',useCORS:true,windowWidth:560});})
+        .then(function(canvas){r.innerHTML='';return new Promise(function(ok){canvas.toBlob(ok,'image/png');});},
+              function(e){r.innerHTML='';throw e;});
+    });
+  }
+  function prepCert(){            // se llama al generar el certificado: deja la imagen lista para enviar al instante
+    CERT_BLOB=null; if(typeof html2canvas==='undefined')return;
+    var p=CERT_BLOB_P=renderDocBlob().then(function(b){if(p===CERT_BLOB_P)CERT_BLOB=b;return b;}).catch(function(){});
+  }
   function compartirDoc(soloArchivo){
+    var kind='doc-'+DOC_KIND+(soloArchivo?'-f':'');
+    if(pendiente(kind))return;
     if(typeof html2canvas==='undefined'){toast('Cargando… intenta de nuevo en 2 seg');return;}
-    toast('Preparando imagen…');
-    var run=function(){
-      html2canvas($('doc'),{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){
-        canvas.toBlob(function(blob){
-          if(!blob){toast('No se pudo generar la imagen');return;}
-          var file=new File([blob],(DOC_KIND==='cert'?'Certificado-Garantia':'VAM-Garage')+'.png',{type:'image/png'});
-          var data={files:[file],title:'VAM Garage'};
-          if(DOC_KIND==='cert' && !soloArchivo) data.text=msgCert();
-          if(navigator.canShare && navigator.canShare({files:[file]})){
-            navigator.share(data).catch(function(){});
-          }else{
-            var a=document.createElement('a');
-            a.href=URL.createObjectURL(blob);a.download='VAM-Garage.png';a.click();
-            toast('Imagen guardada — adjúntala en WhatsApp');
-          }
-        },'image/png');
-      }).catch(function(){toast('Error al generar la imagen')});
+    var enviar=function(blob){
+      if(!blob){toast('No se pudo generar la imagen');return;}
+      var file=new File([blob],(DOC_KIND==='cert'?'Certificado-Garantia-Folio-'+($('g-folio').value||''):'VAM-Garage')+'.png',{type:'image/png'});
+      var data={files:[file],title:'VAM Garage'};
+      if(DOC_KIND==='cert' && !soloArchivo) data.text=msgCert();
+      if(navigator.canShare && navigator.canShare({files:[file]})){ compartir(kind,data); }
+      else{ var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();toast('Imagen guardada — adjúntala en WhatsApp'); }
     };
-    if(document.fonts && document.fonts.ready){document.fonts.ready.then(run);}else{run();}
+    if(DOC_KIND==='cert' && CERT_BLOB){ enviar(CERT_BLOB); return; }   // ya estaba lista → sin espera
+    toast('Preparando imagen en alta calidad…');
+    (DOC_KIND==='cert'&&CERT_BLOB_P?CERT_BLOB_P:renderDocBlob()).then(enviar).catch(function(){toast('Error al generar la imagen')});
   }
 
 
@@ -696,6 +717,7 @@
     $('modcert').style.display=conTel?'':'none';
     $('mb-share').style.display=conTel?'none':'';
     $('mc-quien').textContent=$('g-nombre').value.trim().split(/\s+/)[0]||'tu cliente';
+    PENDING=null; setTimeout(prepCert,300);
     $('doc').innerHTML=html;
     $('scrim').classList.add('on');$('modal').classList.add('on');window.scrollTo(0,0);
   }
@@ -785,16 +807,17 @@
   }
   // Hoja (imagen) + fotos en un solo envío, sin texto (el mensaje ya se mandó directo)
   function hojaYFotos(){
+    if(pendiente('hyf'))return;
     if(typeof html2canvas==='undefined'){toast('Cargando… intenta de nuevo en 2 seg');return;}
     toast('Preparando hoja y fotos…');
     var r=$('render');
     r.innerHTML='<div class="doc">'+buildDocHTML('rec')+'</div>';
-    html2canvas(r.firstChild,{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){
+    html2canvas(r.firstChild,{scale:3,backgroundColor:'#ffffff',useCORS:true,windowWidth:560}).then(function(canvas){
       canvas.toBlob(function(blob){
         r.innerHTML='';
         var files=[new File([blob],'Hoja-Recepcion.png',{type:'image/png'})].concat(PHOTOS.rec.map(function(p){return p.file}).filter(Boolean));
         if(navigator.canShare && navigator.canShare({files:files})){
-          navigator.share({files:files,title:'VAM Garage'}).catch(function(){});
+          compartir('hyf',{files:files,title:'VAM Garage'});
         }else toast('Tu celular no permite compartir archivos desde aquí');
       },'image/png');
     }).catch(function(){r.innerHTML='';toast('Error al preparar la hoja')});
