@@ -68,6 +68,13 @@
   .cita b{font-size:14px}.cita small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
   .steps{font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.55}
   .steps b{color:var(--txt)}
+  .gmarca{margin:-2px 0 10px;font-size:14px}
+  .gmarca:disabled{opacity:.35}
+  .folio-note{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .reg{margin-top:8px}
+  .regi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.45}
+  .regi b{font-size:14px}.regi .f{color:var(--accent2);font-weight:800}
+  .regi small{display:block;color:var(--muted);font-size:12px}
   .warn{background:rgba(255,206,79,.08);border:1px solid rgba(255,206,79,.3);color:var(--warn);
     border-radius:11px;padding:11px 13px;font-size:13px;margin-top:12px;line-height:1.5}
   /* ===== Hoja generada (para captura / imprimir) ===== */
@@ -278,9 +285,10 @@
   <section class="page" id="page-gar">
     <h2>Datos del certificado</h2>
     <div class="two">
-      <div><label>Folio</label><input id="g-folio" inputmode="numeric" placeholder="26"></div>
+      <div><label>Folio</label><input id="g-folio" readonly placeholder="…"><div class="folio-note" id="g-folio-note">Se asigna solo al generar</div></div>
       <div><label>Fecha de instalación</label><input id="g-fecha" type="date"></div>
     </div>
+    <label>Cliente</label><input id="g-nombre" placeholder="Nombre del cliente">
     <label>Vehículo</label><input id="g-veh" placeholder="Audi TT">
     <div class="two">
       <div><label>Placas (opcional)</label><input id="g-placas" placeholder="HKP-528-E"></div>
@@ -292,36 +300,49 @@
       <label class="gck"><input type="checkbox" id="g-pintura" checked> Pintura</label>
       <select id="g-pintura-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3" selected>3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-pintura-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-vestiduras"> Vestiduras</label>
       <select id="g-vestiduras-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-vestiduras-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-rines"> Rines</label>
       <select id="g-rines-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-rines-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-cristales"> Cristales</label>
       <select id="g-cristales-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-cristales-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-plast-ext"> Plásticos exteriores</label>
       <select id="g-plast-ext-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-plast-ext-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-plast-int"> Plásticos interiores</label>
       <select id="g-plast-int-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
+    <input class="gmarca" id="g-plast-int-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
 
-    <button class="btn primary" onclick="generarCert()">📄 Generar certificado</button>
-    <button class="btn wa" onclick="msgGarantia()">💬 Avisar por WhatsApp</button>
-    <p class="hint">Genera el certificado → "Guardar / Imprimir PDF" → mándalo por WhatsApp adjuntando el PDF. El folio se sugiere solo y sube de uno en uno.</p>
+    <datalist id="g-marcas"><option value="Gyeon"><option value="ArtDeshine"></datalist>
 
     <h2>Recordatorio de mantenimiento</h2>
     <label>Avisarme para el mantenimiento en</label>
     <select id="g-mant"><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option></select>
-    <button class="btn ghost" onclick="recordarMantenimiento()">📅 Agendar recordatorio en mi calendario</button>
-    <p class="hint">Crea un evento en tu Google Calendar para ese día, con el teléfono del cliente y un mensaje de WhatsApp ya listo. Cuando llegue la fecha, tu celular te avisa solo y solo tocas el enlace para escribirle.</p>
+    <p class="hint" id="g-mant-hint">Al generar el certificado se agenda <b>solo</b> en tu calendario <b>VAM GARAGE</b> (día completo, con aviso a las 9 am), con el teléfono del cliente y un mensaje de WhatsApp ya listo.</p>
+    <button class="btn ghost" id="g-mant-manual" style="display:none" onclick="recordarMantenimiento()">📅 Agendar recordatorio en mi calendario</button>
+
+    <button class="btn primary" id="g-gen" onclick="generarCert()">📄 Generar certificado</button>
+    <button class="btn wa" onclick="msgGarantia()">💬 Avisar por WhatsApp</button>
+    <button class="btn ghost" onclick="nuevoCert()">➕ Nuevo certificado</button>
+    <p class="hint">Al generar, el certificado se <b>registra</b> con su folio y se agenda el mantenimiento. Si corriges algo y vuelves a generar, se actualiza el <b>mismo folio</b> (no se duplica). Para otro cliente toca “Nuevo certificado”.</p>
+
+    <h2>Registro de cerámicos</h2>
+    <button class="btn ghost" onclick="verRegistro()">📋 Ver todos los cerámicos instalados</button>
+    <div class="reg" id="g-reg"></div>
   </section>
 </main>
 
@@ -345,6 +366,7 @@
   var GARANTIA_CERAMICO_URL = ''; // ej: 'https://mackeyze-777.github.io/vam-garage-recepcion/garantia-ceramico.pdf'
 
   var PHOTOS={rec:[],ent:[]};
+  var CITAS_API=localStorage.getItem('vam_api_url')||'';   // URL del Apps Script (la guarda la app de Citas en este celular)
   var MSG_RECEPCION='Hola, qué tal. 👋\n\n'+
     'Te comparto la *hoja de recepción* y las *fotografías* de tu vehículo al momento de ingresar al taller. 🚗\n\n'+
     'Por favor revísalas y, si notas algún dato incorrecto o tienes alguna duda, házmelo saber antes de comenzar el servicio.\n\n'+
@@ -534,29 +556,85 @@
 
   // ===== GARANTÍA: certificado de cerámico =====
   function initGarantia(){
-    var hoy=new Date().toISOString().slice(0,10);
+    var hoy=localISO();
     if(!$('g-fecha').value) $('g-fecha').value=hoy;
-    var next=localStorage.getItem('vam_next_folio');
-    if(next && !$('g-folio').value) $('g-folio').value=next;
+    CERT_FOLIO=null; sugerirFolio();
+    if(!CITAS_API){$('g-mant-manual').style.display='';
+      $('g-mant-hint').innerHTML='⚠️ Este celular no tiene conectada la agenda (abre la app de <b>Citas</b> y configúrala con ⚙️). Mientras, el folio se lleva solo en este celular y el recordatorio se agrega a mano:';}
     // precargar la fuente Garet para que el certificado salga bien al compartir
     if(document.fonts && document.fonts.load){document.fonts.load('400 16px Garet');document.fonts.load('800 16px Garet');}
   }
+  function localISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   function yTxt(y){return y==1?'1 año':y+' años';}
   function fechaDMY(iso){if(!iso)return '';var p=iso.split('-');return (+p[2])+'/'+(+p[1])+'/'+p[0];}
   function productosArr(){
     var a=[];
-    if($('g-pintura').checked)    a.push('Cerámico de pintura de '+yTxt($('g-pintura-y').value));
-    if($('g-vestiduras').checked) a.push('Cerámico en vestiduras de '+yTxt($('g-vestiduras-y').value));
-    if($('g-rines').checked)      a.push('Cerámico de '+yTxt($('g-rines-y').value)+' en rines');
-    if($('g-cristales').checked)  a.push('Cerámico en cristales de '+yTxt($('g-cristales-y').value));
-    if($('g-plast-ext').checked)  a.push('Cerámico en plásticos exteriores de '+yTxt($('g-plast-ext-y').value));
-    if($('g-plast-int').checked)  a.push('Cerámico en plásticos interiores de '+yTxt($('g-plast-int-y').value));
+    function add(id,txt){ if(!$(id).checked)return; var m=$(id+'-m').value.trim(); a.push(txt+(m?' — '+m:'')); }
+    add('g-pintura',   'Cerámico de pintura de '+yTxt($('g-pintura-y').value));
+    add('g-vestiduras','Cerámico en vestiduras de '+yTxt($('g-vestiduras-y').value));
+    add('g-rines',     'Cerámico de '+yTxt($('g-rines-y').value)+' en rines');
+    add('g-cristales', 'Cerámico en cristales de '+yTxt($('g-cristales-y').value));
+    add('g-plast-ext', 'Cerámico en plásticos exteriores de '+yTxt($('g-plast-ext-y').value));
+    add('g-plast-int', 'Cerámico en plásticos interiores de '+yTxt($('g-plast-int-y').value));
     return a;
+  }
+  /* ---- Folio y registro en la hoja (pestaña "Garantías") ---- */
+  var CERT_FOLIO=null;   // folio ya registrado del certificado en pantalla (para actualizar, no duplicar)
+  function localNext(){return parseInt(localStorage.getItem('vam_next_folio')||'1',10)||1;}
+  function sugerirFolio(){
+    if(!CITAS_API){$('g-folio').value=localNext();$('g-folio-note').textContent='Folio de este celular';return;}
+    $('g-folio').value='';$('g-folio-note').textContent='Buscando siguiente folio…';
+    fetch(CITAS_API+'?action=garantias').then(function(r){return r.json()}).then(function(res){
+      if(!res.garantias){throw 0;}
+      var n=Math.max(res.next,localNext());
+      if(!CERT_FOLIO){$('g-folio').value=n;$('g-folio-note').textContent='Siguiente folio · se confirma al generar';}
+    }).catch(function(){$('g-folio').value=localNext();$('g-folio-note').textContent='⚠️ Sin conexión con la agenda: folio de este celular';});
   }
   function generarCert(){
     var prods=productosArr();
     if(!prods.length){toast('Marca al menos un cerámico aplicado');return;}
-    var emis=fechaDMY(new Date().toISOString().slice(0,10));
+    if(!CITAS_API){renderCert(prods);var f=parseInt($('g-folio').value,10);if(!isNaN(f))localStorage.setItem('vam_next_folio',String(f+1));return;}
+    var btn=$('g-gen');btn.disabled=true;btn.textContent='Registrando…';
+    var body={action:'garantia',folio:CERT_FOLIO||'',minFolio:localNext(),fecha:fechaDMY($('g-fecha').value),
+      nombre:$('g-nombre').value.trim(),vehiculo:$('g-veh').value.trim(),placas:$('g-placas').value.trim(),
+      telefono:$('g-tel').value.trim(),productos:prods.join(' · '),meses:$('g-mant').value};
+    fetch(CITAS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+      .then(function(r){return r.json()}).then(function(res){
+        btn.disabled=false;btn.textContent='📄 Generar certificado';
+        if(!res||!res.ok||!res.folio)throw new Error((res&&res.error)||'sin folio');
+        CERT_FOLIO=res.folio; $('g-folio').value=res.folio;
+        $('g-folio-note').textContent='✓ Registrado'+(res.calendario?' · mantenimiento el '+res.mantenimiento+' en tu calendario':'');
+        localStorage.setItem('vam_next_folio',String(Math.max(localNext(),res.folio+1)));
+        toast(res.actualizado?'Folio '+res.folio+' actualizado ✓':'Folio '+res.folio+' registrado ✓');
+        renderCert(prods);
+      }).catch(function(e){
+        btn.disabled=false;btn.textContent='📄 Generar certificado';
+        toast('No se pudo registrar ('+(e&&e.message||'sin conexión')+'). Intenta de nuevo.');
+      });
+  }
+  function nuevoCert(){
+    ['g-nombre','g-veh','g-placas','g-tel'].forEach(function(id){$(id).value='';});
+    ['g-pintura','g-vestiduras','g-rines','g-cristales','g-plast-ext','g-plast-int'].forEach(function(id){$(id).checked=(id==='g-pintura');$(id+'-m').value='';});
+    $('g-fecha').value=localISO();
+    CERT_FOLIO=null; sugerirFolio(); window.scrollTo(0,0); toast('Listo para un certificado nuevo');
+  }
+  function verRegistro(){
+    var box=$('g-reg');
+    if(!CITAS_API){box.innerHTML='<p class="hint">Conecta la agenda en la app de Citas (⚙️) para ver el registro.</p>';return;}
+    box.innerHTML='<p class="hint">Cargando registro…</p>';
+    fetch(CITAS_API+'?action=garantias').then(function(r){return r.json()}).then(function(res){
+      var L=res.garantias||[];
+      if(!L.length){box.innerHTML='<p class="hint">Aún no hay certificados registrados.</p>';return;}
+      box.innerHTML='<p class="hint">'+L.length+' certificado'+(L.length===1?'':'s')+' · el más reciente primero</p>'+L.map(function(g){
+        return '<div class="regi"><b><span class="f">Folio '+esc(g.folio)+'</span> · '+esc(g.vehiculo||'Vehículo')+(g.placas?' ('+esc(g.placas)+')':'')+'</b>'+
+          '<small>'+esc(g.fecha)+(g.nombre?' · '+esc(g.nombre):'')+(g.telefono?' · 📱 '+esc(g.telefono):'')+'</small>'+
+          '<div>'+esc(g.productos||'')+'</div>'+
+          '<small>🛡️ Mantenimiento: '+esc(g.mantenimiento||'—')+'</small></div>';
+      }).join('');
+    }).catch(function(){box.innerHTML='<p class="hint">No pude leer el registro. Revisa el internet.</p>';});
+  }
+  function renderCert(prods){
+    var emis=fechaDMY(localISO());
     var inst=fechaDMY($('g-fecha').value);
     var placas=$('g-placas').value.trim();
     var html=
@@ -571,7 +649,7 @@
         '<div class="cell"><span>Placas</span><b>'+esc(placas||'—')+'</b></div>'+
         '<div class="cell"><span>Folio</span><b>'+esc($('g-folio').value||'—')+'</b></div>'+
         '<div class="cell"><span>Fecha de instalación</span><b>'+inst+'</b></div>'+
-        '<div class="cell full"><span>Producto aplicado</span><b>'+esc(prods.join(', '))+'</b></div>'+
+        '<div class="cell full"><span>Producto aplicado</span><b>'+prods.map(esc).join('<br>')+'</b></div>'+
       '</div>'+
       '<div class="legal">'+
         '<h4>Cobertura</h4><ul>'+
@@ -590,9 +668,6 @@
     DOC_KIND='cert';
     $('doc').innerHTML=html;
     $('scrim').classList.add('on');$('modal').classList.add('on');window.scrollTo(0,0);
-    // subir folio para el siguiente
-    var f=parseInt($('g-folio').value,10);
-    if(!isNaN(f)) localStorage.setItem('vam_next_folio', String(f+1));
   }
   function msgGarantia(){
     var tel=$('g-tel').value; if(!tel){toast('Falta el teléfono');return;}
@@ -605,11 +680,11 @@
   }
 
   // ===== Recordatorio de mantenimiento en Google Calendar =====
-  function addMonths(iso,m){var p=(iso||new Date().toISOString().slice(0,10)).split('-');return new Date(+p[0],(+p[1]-1)+(+m),+p[2]);}
+  function addMonths(iso,m){var p=(iso||localISO()).split('-');return new Date(+p[0],(+p[1]-1)+(+m),+p[2]);}
   function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
   function recordarMantenimiento(){
     var meses=$('g-mant').value;
-    var ini=$('g-fecha').value||new Date().toISOString().slice(0,10);
+    var ini=$('g-fecha').value||localISO();
     var d=addMonths(ini,meses);
     var start=ymd(d), end=ymd(new Date(d.getTime()+86400000));
     var veh=$('g-veh').value.trim(), placas=$('g-placas').value.trim(), tel=$('g-tel').value.trim();
@@ -678,7 +753,7 @@
   }
 
   // ===== Llenar con una cita de hoy (lee la app de Citas de este mismo celular) =====
-  var CITAS_API=localStorage.getItem('vam_api_url')||'', CITAS_HOY=[];
+  var CITAS_HOY=[];
   function hoyDMY(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
   function verCitasHoy(){
     var box=$('r-citas');
