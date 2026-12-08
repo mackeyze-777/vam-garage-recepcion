@@ -129,19 +129,20 @@
   .certm .sub{letter-spacing:4px;font-size:9.5px;color:#9a948a;margin-top:8px;text-transform:uppercase}
   .certm .rule{width:54px;height:2px;background:#e8178a;margin:20px auto 18px;border-radius:2px}
   .certm .lead{font-size:12px;color:#6c675e;max-width:380px;margin:0 auto;line-height:1.6}
-  .certm .data{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;max-width:440px;margin:22px auto 6px;text-align:left}
-  .certm .cell{border-bottom:1px solid rgba(0,0,0,.09);padding-bottom:6px}
-  .certm .cell.full{grid-column:1 / -1;margin-top:6px}
-  .certm .cell span{display:block;font-size:8px;letter-spacing:1.3px;text-transform:uppercase;color:#9a948a;margin-bottom:3px}
-  .certm .cell b{font-size:11.5px;font-weight:800;color:#2c2a26}
-  .certm .cell.full b{font-size:15px}
-  .certm .ptab{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px}
-  .certm .ptab th{font-size:8px;letter-spacing:1.3px;text-transform:uppercase;color:#9a948a;font-weight:600;text-align:left;padding:0 6px 6px 0;border-bottom:1.5px solid #e8178a}
-  .certm .ptab td{padding:7px 6px 7px 0;border-bottom:1px solid rgba(0,0,0,.08);color:#2c2a26;vertical-align:top}
-  .certm .ptab td.s{font-weight:800}
-  .certm .ptab td.y{white-space:nowrap}
-  .certm .ptab td.m{font-weight:800;color:#e8178a}
-  .certm .ptab tr:last-child td{border-bottom:0}
+  /* Bloque de datos: TODAS las etiquetas iguales, TODOS los valores iguales, columnas alineadas */
+  .certm .data{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;max-width:460px;margin:24px auto 8px;text-align:left;
+    background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);border-radius:14px;padding:6px 22px 4px}
+  .certm .cell{border-bottom:1px solid rgba(0,0,0,.08);padding:12px 0 11px}
+  .certm .cell.full{grid-column:1 / -1}
+  .certm .cell.last{border-bottom:0}
+  .certm .cell span,.certm .ptab th{display:block;font-size:8.5px;letter-spacing:1.8px;text-transform:uppercase;color:#8f897e;font-weight:400;margin-bottom:5px}
+  .certm .cell b,.certm .ptab td{font-size:13.5px;font-weight:800;color:#2c2a26;line-height:1.3}
+  .certm .ptab{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2px}
+  .certm .ptab col.c1{width:53.4%} .certm .ptab col.c2{width:23%}   /* 53.4% = media columna + medio espacio → 'Duración' cae justo bajo 'Placas' */
+  .certm .ptab th{display:table-cell;text-align:left;padding:0 6px 6px 0;margin:0;border-bottom:1px solid rgba(0,0,0,.12)}
+  .certm .ptab td{padding:8px 6px 8px 0;border-bottom:1px solid rgba(0,0,0,.06);vertical-align:top}
+  .certm .ptab td.m{color:#e8178a}
+  .certm .ptab tr:last-child td{border-bottom:0;padding-bottom:2px}
   .certm h4{margin:22px 0 5px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#e8178a;font-weight:800}
   .certm .legal{text-align:left;max-width:400px;margin:0 auto}
   .certm p,.certm li{font-size:11px;line-height:1.65;color:#55514a;margin:3px 0}
@@ -677,7 +678,7 @@
     }).catch(function(){box.innerHTML='<p class="hint">No pude leer el registro. Revisa el internet.</p>';});
   }
   function renderCert(prods){
-    var emis=fechaDMY(localISO());
+    var emis=fechaLarga(new Date());
     var inst=fechaDMY($('g-fecha').value);
     var placas=$('g-placas').value.trim();
     var html=
@@ -691,12 +692,12 @@
         '<div class="cell"><span>Vehículo</span><b>'+esc($('g-veh').value||'—')+'</b></div>'+
         '<div class="cell"><span>Placas</span><b>'+esc(placas||'—')+'</b></div>'+
         '<div class="cell"><span>Folio</span><b>'+esc($('g-folio').value||'—')+'</b></div>'+
-        '<div class="cell"><span>Fecha de instalación</span><b>'+inst+'</b></div>'+
+        '<div class="cell"><span>Fecha de instalación</span><b>'+esc(fechaLarga(addMonths($('g-fecha').value||localISO(),0)))+'</b></div>'+
         '<div class="cell full"><span>Producto aplicado</span>'+
-          '<table class="ptab"><thead><tr><th>Cerámico en</th><th>Duración</th><th>Marca</th></tr></thead><tbody>'+
+          '<table class="ptab"><colgroup><col class="c1" style="width:53.4%"><col class="c2" style="width:23%"><col></colgroup><thead><tr><th>Cerámico en</th><th>Duración</th><th>Marca</th></tr></thead><tbody>'+
           productosTabla().map(function(r){return '<tr><td class="s">'+esc(r.sup)+'</td><td class="y">'+esc(r.dur)+'</td><td class="m">'+esc(r.marca)+'</td></tr>';}).join('')+
           '</tbody></table></div>'+
-        '<div class="cell full"><span>Siguiente mantenimiento</span><b>'+esc(fechaLarga(mantFechas()[0]))+'</b></div>'+
+        '<div class="cell full last"><span>Siguiente mantenimiento</span><b>'+esc(fechaLarga(mantFechas()[0]))+'</b></div>'+
       '</div>'+
       '<div class="legal">'+
         '<h4>Cobertura</h4><ul>'+
