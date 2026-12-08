@@ -105,6 +105,8 @@
   .doc .foot{padding:12px 18px 18px;font-size:11px;color:#999;text-align:center}
   .modbtns{max-width:560px;margin:0 auto 30px;display:flex;gap:8px}
   .modbtns button{flex:1}
+  .modcert{max-width:560px;margin:0 auto 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:2px 12px 12px}
+  @media print{.modcert{display:none!important}}
   @media print{ body *{visibility:hidden} .modal,.modal *{visibility:visible}
     .modal{position:absolute;inset:0;padding:0} .modbtns{display:none} .doc{margin:0;border-radius:0} }
   /* ítems de garantía */
@@ -300,39 +302,39 @@
       <label class="gck"><input type="checkbox" id="g-pintura" checked> Pintura</label>
       <select id="g-pintura-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3" selected>3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-pintura-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-pintura-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-vestiduras"> Vestiduras</label>
       <select id="g-vestiduras-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-vestiduras-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-vestiduras-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-rines"> Rines</label>
       <select id="g-rines-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-rines-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-rines-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-cristales"> Cristales</label>
       <select id="g-cristales-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-cristales-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-cristales-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-plast-ext"> Plásticos exteriores</label>
       <select id="g-plast-ext-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-plast-ext-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-plast-ext-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
     <div class="gitem">
       <label class="gck"><input type="checkbox" id="g-plast-int"> Plásticos interiores</label>
       <select id="g-plast-int-y"><option value="1">1 año</option><option value="2">2 años</option><option value="3">3 años</option><option value="5">5 años</option></select>
     </div>
-    <input class="gmarca" id="g-plast-int-m" list="g-marcas" placeholder="Marca / producto (ej. Gyeon)">
+    <select class="gmarca" id="g-plast-int-m" aria-label="Marca del cerámico"><option value="">Marca — elige</option><option>Nasiol</option><option>Gyeon</option><option>ArtDeShine</option></select>
 
-    <datalist id="g-marcas"><option value="Gyeon"><option value="ArtDeshine"></datalist>
+    
 
     <h2>Recordatorio de mantenimiento</h2>
     <label>Avisarme para el mantenimiento en</label>
     <select id="g-mant"><option value="3" selected>3 meses</option><option value="4">4 meses</option><option value="6">6 meses</option></select>
-    <p class="hint" id="g-mant-hint">Al generar el certificado se agenda <b>solo</b> en tu calendario <b>VAM GARAGE</b> (día completo, con aviso a las 9 am), con el teléfono del cliente y un mensaje de WhatsApp ya listo.</p>
+    <p class="hint" id="g-mant-hint">Al generar el certificado se agendan <b>solas</b> las <b>4 visitas de mantenimiento</b> (el primer año) en tu calendario <b>VAM GARAGE</b>, con aviso <b>un día antes a las 9 am</b>, el teléfono del cliente y un mensaje de WhatsApp listo. Las mismas fechas salen en el certificado y en el mensaje al cliente.</p>
     <button class="btn ghost" id="g-mant-manual" style="display:none" onclick="recordarMantenimiento()">📅 Agendar recordatorio en mi calendario</button>
 
     <button class="btn primary" id="g-gen" onclick="generarCert()">📄 Generar certificado</button>
@@ -350,9 +352,15 @@
 <div class="scrim" id="scrim" onclick="cerrarDoc()"></div>
 <div class="modal" id="modal">
   <div class="doc" id="doc"></div>
+  <div class="modcert" id="modcert" style="display:none">
+    <button class="btn wafull" onclick="msgGarantia()">💬 1. Mandar mensaje a su WhatsApp</button>
+    <button class="btn primary" onclick="compartirDoc(true)">📲 2. Mandar certificado</button>
+    <p class="steps"><b>1.</b> Se abre el chat de <b id="mc-quien">tu cliente</b> con el agradecimiento y sus <b>fechas de mantenimiento</b> → toca <b>Enviar</b>.<br>
+    <b>2.</b> Regresa y toca “Mandar certificado” → elige su chat (te sale <b>hasta arriba</b>).</p>
+  </div>
   <div class="modbtns">
     <button class="btn ghost" onclick="cerrarDoc()">Cerrar</button>
-    <button class="btn wa" onclick="compartirDoc()">📲 Compartir / Enviar</button>
+    <button class="btn wa" id="mb-share" onclick="compartirDoc()">📲 Compartir / Enviar</button>
     <button class="btn primary" onclick="window.print()">PDF</button>
   </div>
 </div>
@@ -492,7 +500,7 @@
     }
   }
   function generar(side){
-    DOC_KIND='hoja';
+    DOC_KIND='hoja'; $('modcert').style.display='none'; $('mb-share').style.display='';
     $('doc').innerHTML=buildDocHTML(side);
     $('scrim').classList.add('on');$('modal').classList.add('on');window.scrollTo(0,0);
   }
@@ -524,7 +532,7 @@
   function cerrarDoc(){$('scrim').classList.remove('on');$('modal').classList.remove('on')}
 
   // ===== Compartir el documento como imagen (vía menú nativo → WhatsApp) =====
-  function compartirDoc(){
+  function compartirDoc(soloArchivo){
     if(typeof html2canvas==='undefined'){toast('Cargando… intenta de nuevo en 2 seg');return;}
     toast('Preparando imagen…');
     var run=function(){
@@ -533,7 +541,7 @@
           if(!blob){toast('No se pudo generar la imagen');return;}
           var file=new File([blob],(DOC_KIND==='cert'?'Certificado-Garantia':'VAM-Garage')+'.png',{type:'image/png'});
           var data={files:[file],title:'VAM Garage'};
-          if(DOC_KIND==='cert') data.text=MSG_GARANTIA;
+          if(DOC_KIND==='cert' && !soloArchivo) data.text=msgCert();
           if(navigator.canShare && navigator.canShare({files:[file]})){
             navigator.share(data).catch(function(){});
           }else{
@@ -597,13 +605,13 @@
     var btn=$('g-gen');btn.disabled=true;btn.textContent='Registrando…';
     var body={action:'garantia',folio:CERT_FOLIO||'',minFolio:localNext(),fecha:fechaDMY($('g-fecha').value),
       nombre:$('g-nombre').value.trim(),vehiculo:$('g-veh').value.trim(),placas:$('g-placas').value.trim(),
-      telefono:$('g-tel').value.trim(),productos:prods.join(' · '),meses:$('g-mant').value};
+      telefono:$('g-tel').value.trim(),productos:prods.join(' · '),meses:$('g-mant').value,visitas:VISITAS};
     fetch(CITAS_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
       .then(function(r){return r.json()}).then(function(res){
         btn.disabled=false;btn.textContent='📄 Generar certificado';
         if(!res||!res.ok||!res.folio)throw new Error((res&&res.error)||'sin folio');
         CERT_FOLIO=res.folio; $('g-folio').value=res.folio;
-        $('g-folio-note').textContent='✓ Registrado'+(res.calendario?' · mantenimiento el '+res.mantenimiento+' en tu calendario':'');
+        $('g-folio-note').textContent='✓ Registrado'+(res.calendario?' · '+(res.eventos||1)+' mantenimientos en tu calendario (1º: '+res.mantenimiento+')':'');
         localStorage.setItem('vam_next_folio',String(Math.max(localNext(),res.folio+1)));
         toast(res.actualizado?'Folio '+res.folio+' actualizado ✓':'Folio '+res.folio+' registrado ✓');
         renderCert(prods);
@@ -629,7 +637,7 @@
         return '<div class="regi"><b><span class="f">Folio '+esc(g.folio)+'</span> · '+esc(g.vehiculo||'Vehículo')+(g.placas?' ('+esc(g.placas)+')':'')+'</b>'+
           '<small>'+esc(g.fecha)+(g.nombre?' · '+esc(g.nombre):'')+(g.telefono?' · 📱 '+esc(g.telefono):'')+'</small>'+
           '<div>'+esc(g.productos||'')+'</div>'+
-          '<small>🛡️ Mantenimiento: '+esc(g.mantenimiento||'—')+'</small></div>';
+          '<small>🛡️ Mantenimientos: '+esc(g.visitas||g.mantenimiento||'—')+'</small></div>';
       }).join('');
     }).catch(function(){box.innerHTML='<p class="hint">No pude leer el registro. Revisa el internet.</p>';});
   }
@@ -650,6 +658,9 @@
         '<div class="cell"><span>Folio</span><b>'+esc($('g-folio').value||'—')+'</b></div>'+
         '<div class="cell"><span>Fecha de instalación</span><b>'+inst+'</b></div>'+
         '<div class="cell full"><span>Producto aplicado</span><b>'+prods.map(esc).join('<br>')+'</b></div>'+
+        '<div class="cell full"><span>Siguiente mantenimiento</span><b>'+esc(fechaLarga(mantFechas()[0]))+'</b></div>'+
+        '<div class="cell full"><span>Calendario de mantenimiento (cada '+esc($('g-mant').value)+' meses)</span><b>'+
+          mantFechas().map(function(d,i){return ORD[i]+' visita: '+esc(fechaLarga(d));}).join('<br>')+'</b></div>'+
       '</div>'+
       '<div class="legal">'+
         '<h4>Cobertura</h4><ul>'+
@@ -666,21 +677,43 @@
       '<div class="foot"><img src="logo.png" alt="VAM Garage">DLT Studio &amp; VAM Garage · Pachuca, Hidalgo<br>Emitido el '+emis+'</div>'+
     '</div>';
     DOC_KIND='cert';
+    var conTel=phone($('g-tel').value).length>=12;
+    $('modcert').style.display=conTel?'':'none';
+    $('mb-share').style.display=conTel?'none':'';
+    $('mc-quien').textContent=$('g-nombre').value.trim().split(/\s+/)[0]||'tu cliente';
     $('doc').innerHTML=html;
     $('scrim').classList.add('on');$('modal').classList.add('on');window.scrollTo(0,0);
   }
+  /* ---- Calendario de mantenimiento: VISITAS fechas exactas desde la instalación ---- */
+  var VISITAS=4;   // visitas que se agendan (4 × 3 meses = el primer año)
+  var MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var ORD=['1ª','2ª','3ª','4ª','5ª','6ª'];
+  function fechaLarga(d){return d.getDate()+' de '+MESES_L[d.getMonth()]+' de '+d.getFullYear();}
+  function mantFechas(){
+    var m=+$('g-mant').value||3, out=[];
+    for(var k=1;k<=VISITAS;k++) out.push(addMonths($('g-fecha').value||localISO(), m*k));
+    return out;
+  }
+  function msgCert(){
+    var n=$('g-nombre').value.trim().split(/\s+/)[0], veh=$('g-veh').value.trim(), f=$('g-folio').value;
+    var fs=mantFechas(), meses=$('g-mant').value;
+    var m='Hola'+(n?' '+n:'')+' 👋 ¡Gracias por confiar en *VAM Garage*! 🛡️✨\n\n';
+    m+='Te comparto tu *Certificado de Garantía*'+(f?' (folio '+f+')':'')+' del recubrimiento cerámico aplicado a tu vehículo'+(veh?' ('+veh+')':'')+'.\n\n';
+    m+='🗓️ *Siguiente fecha de mantenimiento: '+fechaLarga(fs[0])+'*\n\n';
+    m+='Tus mantenimientos (cada '+meses+' meses) para conservar la protección:\n';
+    fs.forEach(function(d,i){m+=ORD[i]+' visita: '+fechaLarga(d)+'\n';});
+    m+='\nTe escribiremos unos días antes para agendarte. Guarda este certificado para cualquier revisión.\n\n';
+    m+='¡Cualquier duda, aquí estamos! 🙌';
+    return m;
+  }
   function msgGarantia(){
-    var tel=$('g-tel').value; if(!tel){toast('Falta el teléfono');return;}
-    var veh=$('g-veh').value;
-    var m='Hola 👋 ¡Gracias por confiar en *VAM Garage*! 🛡️✨\n\n';
-    m+='Te comparto el *Certificado de Garantía* del recubrimiento cerámico aplicado a tu vehículo'+(veh?' ('+veh+')':'')+'.\n\n';
-    m+='📌 Recuerda dar mantenimiento cada 3 a 4 meses para conservar la protección. Guarda este certificado para cualquier revisión.\n\n';
-    m+='Cualquier duda, aquí estamos. 🙌';
-    window.open(wa(tel,m),'_blank');
+    var tel=$('g-tel').value; if(phone(tel).length<12){toast('Escribe su teléfono (10 dígitos) en “Teléfono (para enviar)”');return;}
+    window.open(wa(tel,msgCert()),'_blank');
   }
 
   // ===== Recordatorio de mantenimiento en Google Calendar =====
-  function addMonths(iso,m){var p=(iso||localISO()).split('-');return new Date(+p[0],(+p[1]-1)+(+m),+p[2]);}
+  function addMonths(iso,m){var p=(iso||localISO()).split('-');var y=+p[0],mo=(+p[1]-1)+(+m),d=+p[2];
+    var last=new Date(y,mo+1,0).getDate();return new Date(y,mo,Math.min(d,last));}   // 30-nov + 3 meses = 28-feb (no 2-mar)
   function ymd(d){return d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2);}
   function recordarMantenimiento(){
     var meses=$('g-mant').value;
