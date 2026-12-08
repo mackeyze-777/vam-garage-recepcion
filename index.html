@@ -60,6 +60,14 @@
   .btn.wa{background:rgba(37,211,102,.13);border:1px solid rgba(37,211,102,.4);color:var(--wa)}
   .btn.ghost{background:var(--panel2);border:1px solid var(--line);color:var(--txt)}
   .hint{font-size:12px;color:var(--muted);margin:8px 2px 0;line-height:1.5}
+  .btn.wafull{background:#1fa855;color:#fff}
+  .btn.sm{padding:11px;font-size:14px;margin-top:0}
+  .citas{display:none;margin-top:8px}
+  .citas.on{display:block}
+  .cita{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;color:var(--txt);font:inherit;cursor:pointer}
+  .cita b{font-size:14px}.cita small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .steps{font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.55}
+  .steps b{color:var(--txt)}
   .warn{background:rgba(255,206,79,.08);border:1px solid rgba(255,206,79,.3);color:var(--warn);
     border-radius:11px;padding:11px 13px;font-size:13px;margin-top:12px;line-height:1.5}
   /* ===== Hoja generada (para captura / imprimir) ===== */
@@ -144,7 +152,12 @@
   <!-- ================= RECEPCIÓN ================= -->
   <section class="page on" id="page-rec">
     <h2>Datos del cliente</h2>
+    <div id="r-citabox" style="display:none">
+      <button class="btn ghost sm" type="button" onclick="verCitasHoy()">📅 Llenar con una cita de hoy</button>
+      <div class="citas" id="r-citas"></div>
+    </div>
     <label>Nombre del cliente</label><input id="r-nombre" placeholder="Juan García">
+    <label>WhatsApp del cliente</label><input id="r-tel" type="tel" inputmode="tel" placeholder="771 802 1389" oninput="updSend()">
 
     <h2>Vehículo</h2>
     <div class="two">
@@ -209,10 +222,18 @@
     </div>
     <p class="hint">Toma fotos de todo el vehículo y de los daños. Quedan solo en este celular para que las mandes; no se guardan en ningún servidor.</p>
 
-    <p class="hint">Llena los datos y agrega las fotos. "Enviar" manda la hoja + el mensaje; "Fotos" manda las fotos en grande.</p>
-    <div class="two">
-      <button class="btn primary" onclick="enviarTodo('rec')">📲 Enviar recepción</button>
-      <button class="btn wa" onclick="compartirFotos('rec')">📷 Fotos</button>
+    <div id="r-send-tel" style="display:none">
+      <button class="btn wafull" onclick="mensajeRecepcion()">💬 1. Mandar mensaje a su WhatsApp</button>
+      <button class="btn primary" onclick="hojaYFotos()">📲 2. Mandar hoja y fotos</button>
+      <p class="steps"><b>1.</b> Se abre el chat de <b id="r-quien">tu cliente</b> con el mensaje y el resumen ya escritos → toca <b>Enviar</b>.<br>
+      <b>2.</b> Regresa aquí y toca “Mandar hoja y fotos” → elige su chat (te sale <b>hasta arriba</b> porque le acabas de escribir).</p>
+    </div>
+    <div id="r-send-notel">
+      <p class="hint">Escribe su <b>WhatsApp</b> arriba para mandarle todo directo a su chat. Sin número: "Enviar" manda la hoja + el mensaje y tú eliges el contacto; "Fotos" manda las fotos en grande.</p>
+      <div class="two">
+        <button class="btn primary" onclick="enviarTodo('rec')">📲 Enviar recepción</button>
+        <button class="btn wa" onclick="compartirFotos('rec')">📷 Fotos</button>
+      </div>
     </div>
     <button class="btn ghost" onclick="limpiar('rec')">Limpiar formulario</button>
   </section>
@@ -608,6 +629,85 @@
     toast('Abriendo tu calendario… guarda el evento');
   }
 
+  // ===== Envío directo al WhatsApp del cliente =====
+  function telOk(){return phone($('r-tel').value).length>=12;}
+  function updSend(){
+    var ok=telOk();
+    $('r-send-tel').style.display=ok?'':'none';
+    $('r-send-notel').style.display=ok?'none':'';
+    $('r-quien').textContent=($('r-nombre').value.trim().split(/\s+/)[0])||'tu cliente';
+  }
+  function resumenRecepcion(){
+    var L=[], veh=[$('r-veh').value,$('r-color').value,$('r-placas').value].map(function(x){return x.trim()}).filter(Boolean).join(' · ');
+    if(veh)L.push('🚗 Vehículo: '+veh);
+    if($('r-km').value.trim())L.push('📍 Kilometraje: '+$('r-km').value.trim());
+    if(fuelVal())L.push('⛽ Gasolina: '+fuelVal());
+    var sv=servRec(); if($('r-extra').value.trim())sv+=' + '+$('r-extra').value.trim();
+    L.push('🛠️ Servicio: '+sv);
+    var c=$('r-costo').value.trim(); if(c){var n=Number(c.replace(/[^\d.]/g,''));L.push('💰 Costo: $'+(isNaN(n)?c:n.toLocaleString('es-MX')));}
+    var d=danosVals().join(', '), o=$('r-obs').value.trim();
+    if(d||o)L.push('⚠️ Detalles detectados: '+[d,o].filter(Boolean).join(' — '));
+    if($('r-objetos').value.trim())L.push('🎒 Pertenencias: '+$('r-objetos').value.trim());
+    return L.join('\n');
+  }
+  function mensajeRecepcion(){
+    if(!telOk()){toast('Revisa el número de WhatsApp');return;}
+    var n=$('r-nombre').value.trim().split(/\s+/)[0];
+    var m='Hola'+(n?' '+n:'')+', qué tal. 👋\n\n'+
+      'Ya recibimos tu vehículo en *VAM Garage*. 🚗 Estos son los datos de la recepción:\n\n'+
+      resumenRecepcion()+'\n\n'+
+      'En seguida te mando la *hoja de recepción* y las *fotos*. Por favor revísalas y, si notas algún dato incorrecto, avísame antes de comenzar el servicio.\n\n'+
+      '¡Muchas gracias por la confianza! ✨';
+    window.open(wa($('r-tel').value,m),'_blank');
+  }
+  // Hoja (imagen) + fotos en un solo envío, sin texto (el mensaje ya se mandó directo)
+  function hojaYFotos(){
+    if(typeof html2canvas==='undefined'){toast('Cargando… intenta de nuevo en 2 seg');return;}
+    toast('Preparando hoja y fotos…');
+    var r=$('render');
+    r.innerHTML='<div class="doc">'+buildDocHTML('rec')+'</div>';
+    html2canvas(r.firstChild,{scale:2,backgroundColor:'#ffffff',useCORS:true}).then(function(canvas){
+      canvas.toBlob(function(blob){
+        r.innerHTML='';
+        var files=[new File([blob],'Hoja-Recepcion.png',{type:'image/png'})].concat(PHOTOS.rec.map(function(p){return p.file}).filter(Boolean));
+        if(navigator.canShare && navigator.canShare({files:files})){
+          navigator.share({files:files,title:'VAM Garage'}).catch(function(){});
+        }else toast('Tu celular no permite compartir archivos desde aquí');
+      },'image/png');
+    }).catch(function(){r.innerHTML='';toast('Error al preparar la hoja')});
+  }
+
+  // ===== Llenar con una cita de hoy (lee la app de Citas de este mismo celular) =====
+  var CITAS_API=localStorage.getItem('vam_api_url')||'', CITAS_HOY=[];
+  function hoyDMY(){var d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();}
+  function verCitasHoy(){
+    var box=$('r-citas');
+    if(box.classList.contains('on')){box.classList.remove('on');return;}
+    box.classList.add('on'); box.innerHTML='<p class="hint">Cargando citas de hoy…</p>';
+    fetch(CITAS_API).then(function(r){return r.json()}).then(function(res){
+      CITAS_HOY=(res.citas||[]).filter(function(c){return c.fecha===hoyDMY();});
+      if(!CITAS_HOY.length){box.innerHTML='<p class="hint">No hay citas para hoy en la agenda.</p>';return;}
+      box.innerHTML=CITAS_HOY.map(function(c,i){
+        return '<button type="button" class="cita" onclick="usarCita('+i+')"><b>'+esc(c.hora||'')+' · '+esc(c.vehiculo||'Vehículo')+(c.color?' · '+esc(c.color):'')+'</b>'+
+          '<small>'+esc(c.nombre||'Sin nombre')+(c.telefono?' · 📱 '+esc(c.telefono):'')+' · '+esc(c.servicio||'')+'</small></button>';
+      }).join('');
+    }).catch(function(){box.innerHTML='<p class="hint">No pude leer la agenda. Revisa el internet.</p>';});
+  }
+  function usarCita(i){
+    var c=CITAS_HOY[i]; if(!c)return;
+    $('r-nombre').value=c.nombre||''; $('r-tel').value=c.telefono||'';
+    $('r-veh').value=c.vehiculo||''; $('r-color').value=c.color||'';
+    if(c.servicio){
+      var sel=$('r-servicio'), hit=[].find.call(sel.options,function(o){return o.text.toLowerCase()===String(c.servicio).toLowerCase();});
+      if(hit){sel.value=hit.value;}else{sel.value='Otro';$('r-servicio-otro').value=c.servicio;}
+      onServRec();
+    }
+    if(c.precio!==''&&c.precio!=null)$('r-costo').value=c.precio;
+    $('r-citas').classList.remove('on'); updSend();
+    toast('Datos de la cita cargados ✓');
+  }
+  if(CITAS_API)$('r-citabox').style.display='';
+
   function limpiar(side){
     var pref=side==='rec'?'r-':'e-';
     document.querySelectorAll('#page-'+side+' input, #page-'+side+' textarea').forEach(function(i){i.value=''});
@@ -616,11 +716,14 @@
       $('r-sinobj').checked=false;$('r-objetos').disabled=false;
       $('r-servicio').selectedIndex=0;$('r-servicio-otro').value='';onServRec();}
     PHOTOS[side]=[];renderPhotos(side);
+    if(side==='rec')updSend();
     toast('Formulario limpio');
   }
 
   initGarantia();
   onServRec();
+  updSend();
+  $('r-nombre').addEventListener('input',updSend);
 </script>
 <!-- Botón flotante: volver al Centro de Control -->
 <style>.vam-home{position:fixed;left:12px;bottom:12px;z-index:99990;display:flex;align-items:center;gap:8px;background:rgba(12,12,12,.94);border:1px solid #2c2c2c;border-radius:999px;padding:5px 14px 5px 5px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.5);backdrop-filter:blur(8px);transition:border-color .15s ease}.vam-home:hover{border-color:#e8178a}.vam-home:focus-visible{outline:2px solid #ff4fae;outline-offset:2px}.vam-home .vt{flex:none;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#e8178a,#ff4fae);color:#050505;font:900 17px/34px system-ui,sans-serif;text-align:center}.vam-home .vl{color:#f0f0f0;font:600 12.5px/1.1 system-ui,sans-serif;white-space:nowrap}@media(max-width:520px){.vam-home .vl{display:none}.vam-home{padding:5px}}@media print{.vam-home{display:none!important}}</style>
