@@ -135,6 +135,13 @@
   .certm .cell span{display:block;font-size:8px;letter-spacing:1.3px;text-transform:uppercase;color:#9a948a;margin-bottom:3px}
   .certm .cell b{font-size:11.5px;font-weight:800;color:#2c2a26}
   .certm .cell.full b{font-size:15px}
+  .certm .ptab{width:100%;border-collapse:collapse;margin-top:6px;font-size:11.5px}
+  .certm .ptab th{font-size:8px;letter-spacing:1.3px;text-transform:uppercase;color:#9a948a;font-weight:600;text-align:left;padding:0 6px 6px 0;border-bottom:1.5px solid #e8178a}
+  .certm .ptab td{padding:7px 6px 7px 0;border-bottom:1px solid rgba(0,0,0,.08);color:#2c2a26;vertical-align:top}
+  .certm .ptab td.s{font-weight:800}
+  .certm .ptab td.y{white-space:nowrap}
+  .certm .ptab td.m{font-weight:800;color:#e8178a}
+  .certm .ptab tr:last-child td{border-bottom:0}
   .certm h4{margin:22px 0 5px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#e8178a;font-weight:800}
   .certm .legal{text-align:left;max-width:400px;margin:0 auto}
   .certm p,.certm li{font-size:11px;line-height:1.65;color:#55514a;margin:3px 0}
@@ -575,6 +582,13 @@
   function localISO(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
   function yTxt(y){return y==1?'1 año':y+' años';}
   function fechaDMY(iso){if(!iso)return '';var p=iso.split('-');return (+p[2])+'/'+(+p[1])+'/'+p[0];}
+  // Para la tabla del certificado: superficie · duración · marca
+  function productosTabla(){
+    var L=[['g-pintura','Pintura'],['g-vestiduras','Vestiduras'],['g-rines','Rines'],['g-cristales','Cristales'],
+           ['g-plast-ext','Plásticos exteriores'],['g-plast-int','Plásticos interiores']], out=[];
+    L.forEach(function(x){ if($(x[0]).checked) out.push({sup:x[1],dur:yTxt($(x[0]+'-y').value),marca:$(x[0]+'-m').value||'—'}); });
+    return out;
+  }
   function productosArr(){
     var a=[];
     function add(id,txt){ if(!$(id).checked)return; var m=$(id+'-m').value.trim(); a.push(txt+(m?' — '+m:'')); }
@@ -657,10 +671,11 @@
         '<div class="cell"><span>Placas</span><b>'+esc(placas||'—')+'</b></div>'+
         '<div class="cell"><span>Folio</span><b>'+esc($('g-folio').value||'—')+'</b></div>'+
         '<div class="cell"><span>Fecha de instalación</span><b>'+inst+'</b></div>'+
-        '<div class="cell full"><span>Producto aplicado</span><b>'+prods.map(esc).join('<br>')+'</b></div>'+
+        '<div class="cell full"><span>Producto aplicado</span>'+
+          '<table class="ptab"><thead><tr><th>Cerámico en</th><th>Duración</th><th>Marca</th></tr></thead><tbody>'+
+          productosTabla().map(function(r){return '<tr><td class="s">'+esc(r.sup)+'</td><td class="y">'+esc(r.dur)+'</td><td class="m">'+esc(r.marca)+'</td></tr>';}).join('')+
+          '</tbody></table></div>'+
         '<div class="cell full"><span>Siguiente mantenimiento</span><b>'+esc(fechaLarga(mantFechas()[0]))+'</b></div>'+
-        '<div class="cell full"><span>Calendario de mantenimiento (cada '+esc($('g-mant').value)+' meses)</span><b>'+
-          mantFechas().map(function(d,i){return ORD[i]+' visita: '+esc(fechaLarga(d));}).join('<br>')+'</b></div>'+
       '</div>'+
       '<div class="legal">'+
         '<h4>Cobertura</h4><ul>'+
